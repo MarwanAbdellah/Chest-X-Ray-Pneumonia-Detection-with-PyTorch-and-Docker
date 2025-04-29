@@ -1,23 +1,36 @@
-# Chest X-Ray Pneumonia Detection with PyTorch
+# Chest X-Ray Pneumonia Detection with PyTorch and Docker
 
-This project uses deep learning with PyTorch to classify chest X-ray images as either **Pneumonia** or **Normal**. It supports multiple CNN architectures like AlexNet, DenseNet, EfficientNet, and ResNet.
+This project uses deep learning with PyTorch to classify chest X-ray images as either **Pneumonia** or **Normal**. It supports multiple CNN architectures like AlexNet, DenseNet, EfficientNet, and ResNet, all containerized with Docker for easy deployment.
 
-## 📦 Installation
+## 🐳 Docker Deployment
 
 1. **Clone the repository:**
-
 ```bash
 git clone https://github.com/MarwanAbdellah/Chest_X-Ray_Pneumonia_PyTorch.git
 cd Chest_X-Ray_Pneumonia_PyTorch
 ```
-2. **(Optional) Create a virtual environment:**
 
+2. **Build the Docker image:**
+```bash
+docker build -t pneumonia-detection .
+```
+
+3. **Run the container:**
+```bash
+docker run -p 8000:8000 pneumonia-detection
+```
+
+The service will be available at `http://localhost:8000`
+
+## 🛠️ Local Development Setup
+
+1. **(Optional) Create a virtual environment:**
 ```bash
 python -m venv venv
 source venv/bin/activate  # For Windows: venv\Scripts\activate
 ```
-3. Install dependencies:
 
+2. **Install dependencies:**
 ```bash
 pip install -r requirements.txt
 ```

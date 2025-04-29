@@ -17,7 +17,7 @@ resnet.fc = nn.Linear(in_features=2048, out_features=1, bias=True)
 
 # Load the trained weights for the model
 try:
-    resnet.load_state_dict(torch.load(r"E:\Github\Pneumonia\Chest_X-Ray_Pneumonia_PyTorch\models\resnet_binary_classification.pth"))
+    resnet.load_state_dict(torch.load("Resnet/models/resnet_binary_classification.pth"))
 except Exception as e:
     print(f"Error loading model weights: {e}")
     exit()
@@ -27,7 +27,7 @@ resnet = resnet.to(device)
 
 # Load label encoder for decoding the prediction
 try:
-    label_encoder = joblib.load(r"E:\Github\Pneumonia\Chest_X-Ray_Pneumonia_PyTorch\label_encoder.pkl")
+    label_encoder = joblib.load("Resnet/models/label_encoder.pkl")
 except Exception as e:
     print(f"Error loading label encoder: {e}")
     exit()

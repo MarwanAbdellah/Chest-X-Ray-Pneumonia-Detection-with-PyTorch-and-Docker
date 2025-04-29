@@ -16,7 +16,7 @@ effinet.classifier[1] = nn.Linear(in_features=1280, out_features=2, bias=True)
 
 # Load the trained weights for the model
 try:
-    effinet.load_state_dict(torch.load(r"E:\Github\Pneumonia\Chest_X-Ray_Pneumonia_PyTorch\models\effinet_binary_classification.pth"))
+    effinet.load_state_dict(torch.load("Efficient_net/models/effinet_binary_classification.pth"))
 except Exception as e:
     print(f"Error loading model weights: {e}")
     exit()
@@ -26,7 +26,7 @@ effinet = effinet.to(device)
 
 # Load label encoder for decoding the prediction
 try:
-    label_encoder = joblib.load(r"E:\Github\Pneumonia\Chest_X-Ray_Pneumonia_PyTorch\label_encoder.pkl")
+    label_encoder = joblib.load("label_encoder.pkl")
 except Exception as e:
     print(f"Error loading label encoder: {e}")
     exit()
