@@ -1,81 +1,176 @@
-# Chest X-Ray Pneumonia Detection with PyTorch and Docker
+# 🐳 Chest X-Ray Pneumonia Detection with PyTorch and Docker
 
-This project uses deep learning with PyTorch to classify chest X-ray images as either **Pneumonia** or **Normal**. It supports multiple CNN architectures like AlexNet, DenseNet, EfficientNet, and ResNet, all containerized with Docker for easy deployment.
+[![Python](https://img.shields.io/badge/Python-3.x-blue.svg)]()
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.7-orange.svg)]()
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-teal.svg)]()
+[![Docker](https://img.shields.io/badge/Docker-blue.svg)]()
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.6-blue.svg)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## 🐳 Docker Deployment
+**Chest X-Ray Pneumonia Detection with PyTorch and Docker** is a deep learning project that classifies chest X-ray images as **PNEUMONIA** or **NORMAL** using four CNN architectures - **AlexNet**, **DenseNet**, **EfficientNet**, and **ResNet** - fully containerized with **Docker** for easy deployment. Each model is fine-tuned on ImageNet weights with single-channel grayscale input and served through a **FastAPI** API with per-model prediction endpoints.
 
-1. **Clone the repository:**
-```bash
-git clone https://github.com/MarwanAbdellah/Chest_X-Ray_Pneumonia_PyTorch.git
-cd Chest_X-Ray_Pneumonia_PyTorch
+---
+
+## ✨ Key Features
+
+### 🎯 1. Four CNN Architectures
+- **AlexNet**, **DenseNet (densenet201)**, **EfficientNet**, and **ResNet (ResNet50)**.
+- Each model trained, evaluated, and deployed independently.
+
+### ⚡ 2. Docker Containerization
+- Single `Dockerfile` builds a deployable image from `pytorch/pytorch:2.6.0-cuda11.8-cudnn9-devel`.
+- Runs the FastAPI service on port `8000` inside the container.
+
+### 🔍 3. Grayscale Input Adaptation
+- First convolution layer replaced with a single-channel (`1 → 64`) convolution for grayscale X-rays.
+- Final classifier head replaced with a 2-class output layer.
+
+### 📊 4. Per-Model Deployment Modules
+- Each model folder ships both an `Inference_*.py` (prediction logic) and a `Deployment_*.py` (standalone FastAPI app).
+
+### ⚡ 5. Multi-Endpoint FastAPI Service
+- Central `Deployment.py` exposes `/predict_alexnet/`, `/predict_densenet/`, `/predict_efficient_net/`, and `/predict_resnet/`.
+- Accepts base64-encoded images and returns the predicted class.
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+graph TD
+    A[Chest X-Ray Image base64] --> B[FastAPI Deployment.py]
+    B --> C[AlexNet / DenseNet / EfficientNet / ResNet]
+    C --> D[Softmax argmax + Label Encoder]
+    D --> E[PNEUMONIA / NORMAL]
+    F[Dockerfile build] --> G[Docker run -p 8000:8000]
+    G --> B
 ```
 
-2. **Build the Docker image:**
+---
+
+## 🛠️ Technology Stack
+
+### Backend / Core
+- **Deep Learning**: PyTorch 2.7, torchvision 0.22
+- **Model Architectures**: AlexNet, DenseNet-201, EfficientNet, ResNet-50 (ImageNet-pretrained)
+
+### Data & Processing
+- **Image Processing**: Pillow 11.2.1
+- **Preprocessing**: Data resizing, data augmentation, label encoding notebooks
+
+### API / Interface
+- **Web API**: FastAPI 0.115.12 + Uvicorn 0.34.2
+- **Utilities**: scikit-learn 1.6.1, joblib 1.4.2, pydantic 2.11.3
+
+### Deployment
+- **Containerization**: Docker (from `pytorch/pytorch:2.6.0-cuda11.8-cudnn9-devel`)
+- **Port**: Service exposed on port `8000`
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- **Docker**
+- **Dataset**: [Chest X-Ray Images (Pneumonia)](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) - download from Kaggle and place it in the project.
+
+### 1. Repository Setup
+```bash
+git clone https://github.com/MarwanAbdellah/Chest-X-Ray-Pneumonia-Detection-with-PyTorch-and-Docker.git
+cd Chest-X-Ray-Pneumonia-Detection-with-PyTorch-and-Docker
+```
+
+### 2. Build the Docker Image
 ```bash
 docker build -t pneumonia-detection .
 ```
 
-3. **Run the container:**
+### 3. Run the Container
 ```bash
 docker run -p 8000:8000 pneumonia-detection
 ```
+The service will be available at **http://localhost:8000** (docs UI at `/docs`).
 
-The service will be available at `http://localhost:8000`
-
-## 🛠️ Local Development Setup
-
-1. **(Optional) Create a virtual environment:**
+### 4. Local Development Setup
 ```bash
+# (Optional) Create a virtual environment
 python -m venv venv
 source venv/bin/activate  # For Windows: venv\Scripts\activate
-```
 
-2. **Install dependencies:**
-```bash
+# Install dependencies
 pip install -r requirements.txt
 ```
-## 🧠 Model Architectures
-This repo includes these CNN models:
 
-* AlexNet
-
-* DenseNet
-
-* EfficientNet
-
-* ResNet
-
-Each model is in its own folder. You can train and test them separately.
-
-## 🗂️ Dataset
-The dataset used is [Chest X-Ray Images (Pneumonia)](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia). It has two categories: PNEUMONIA and NORMAL. Make sure to download it from Kaggle and place it correctly in your project.
-
-## 🚀 How to Use
-1. Go into the model folder you want (like Resnet):
-
+### 5. Train & Evaluate a Model
+Training and evaluation are driven by the Jupyter notebooks (one per architecture):
 ```bash
-cd Resnet
-```
-2. Train the model:
+# Data preparation notebooks
+# notebooks/Preprocessing/Data_Resizing.ipynb
+# notebooks/Preprocessing/Data_Augmentation.ipynb
+# notebooks/Preprocessing/label_encoder.ipynb
 
+# Training notebooks
+# notebooks/Training/Resnet.ipynb     (or Alexnet / Densenet / Efficient_net)
+```
+
+### 6. Run the API Locally
 ```bash
-python train.py
+uvicorn Deployment:app --reload
 ```
-3. Evaluate it:
+POST a base64-encoded image to any of the four `/predict_*` endpoints, or run a single-model server with `python Resnet/Deployment_resnet.py`.
 
-```bash
-python evaluate.py
+---
+
+## 🧪 Testing & Verification
+
+No automated test suite is included; verify the pipeline as follows:
+
+- **Container**: confirm the image builds and the container serves `/docs` at `http://localhost:8000`.
+- **API**: POST a base64 X-ray image to `/predict_resnet/` (or any endpoint) and confirm a PNEUMONIA / NORMAL prediction.
+- **Training**: review accuracy/loss curves and confusion matrices in the training notebooks.
+
+---
+
+## 📁 Project Structure
+
+```text
+Chest-X-Ray-Pneumonia-Detection-with-PyTorch-and-Docker/
+├── Alexnet/
+│   ├── Inference_alexnet.py       # AlexNet inference
+│   └── Deployment_alexnet.py      # AlexNet standalone FastAPI app
+├── Densenet/
+│   ├── Inference_densenet.py      # DenseNet-201 inference
+│   └── Deployment_densenet.py
+├── Efficient_net/
+│   ├── Inference_effinet.py       # EfficientNet inference
+│   └── Deployment_effinet.py
+├── Resnet/
+│   ├── Inference_resnet.py        # ResNet-50 inference
+│   └── Deployment_resnet.py
+├── notebooks/
+│   ├── Preprocessing/             # Data resizing, augmentation, label encoding
+│   └── Training/                  # Loading data + training per architecture
+├── Deployment.py                  # Central FastAPI deployment API
+├── label_encoder.pkl              # Shared label encoder (joblib)
+├── Dockerfile                     # Containerized deployment
+├── requirements.txt               # PDM-generated dependency lock
+├── .vscode/
+├── .gitignore
+└── README.md
 ```
-4. For visualization and experiments, check the Jupyter notebooks inside the notebooks folder.
 
-## 📊 Results
-You can add your accuracy, confusion matrix, or graphs here after training.
+> Note: trained model weights (`*.pth`) live inside each `models/` subfolder and are gitignored.
 
-## 🤝 Contributing
-Feel free to open issues or pull requests if you'd like to help improve the project.
+---
+
+## 👤 Author
+
+**Marwan Abdellah**
+- **GitHub**: [@MarwanAbdellah](https://github.com/MarwanAbdellah)
+- **LinkedIn**: [Marwan Abdellah](https://www.linkedin.com/in/marwan-abdellah/)
+
+---
 
 ## 📄 License
-This project is licensed under the MIT License.
 
-## 📧 Contact
-Made with ❤️ by Marwan Abdellah
+Distributed under the MIT License. See `LICENSE` for more information.
